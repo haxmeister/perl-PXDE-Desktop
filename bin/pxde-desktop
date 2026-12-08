@@ -1,0 +1,28 @@
+#!/usr/bin/env perl
+use v5.36;
+use Getopt::Long qw(GetOptions);
+use PXDE::Desktop;
+my %opt;
+my ($desktop, $preview, $help, $check);
+GetOptions(
+    'desktop' => \$desktop, 'preview' => \$preview,
+    'theme-dir=s' => \$opt{theme_dir},
+    'width=i' => \$opt{width}, 'height=i' => \$opt{height},
+    'watch!' => \$opt{watch}, 'check' => \$check, 'help' => \$help,
+) or die "Use --help\n";
+die "Unexpected arguments\n" if @ARGV;
+if ($help) {
+    print "Usage: pxde-desktop [--preview | --desktop] [--theme-dir DIR]\n";
+    print "       [--width N --height N] [--no-watch] [--check]\n";
+    exit 0;
+}
+die "Choose either --desktop or --preview\n" if $desktop && $preview;
+$opt{preview} = $desktop ? 0 : 1;
+delete $opt{$_} for grep { !defined $opt{$_} } keys %opt;
+my $app = PXDE::Desktop->new(%opt);
+if ($check) {
+    $app->{theme}->source;
+    say "Theme files readable: " . $app->{theme}->dir;
+    exit 0;
+}
+$app->run;

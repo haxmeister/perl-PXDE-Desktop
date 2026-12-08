@@ -1,0 +1,16 @@
+Changes
+LICENSE
+MANIFEST
+Makefile.PL
+README.md
+SECURITY.md
+bin/pxde-desktop
+lib/PXDE/Desktop.pm
+lib/PXDE/Desktop/Theme.pm
+lib/PXDE/Desktop/X11.pm
+share/default/desktop.rcss
+share/default/desktop.rml
+share/default/radar.svg
+t/01-theme.t
+t/02-window.t
+tools/test-window.sh

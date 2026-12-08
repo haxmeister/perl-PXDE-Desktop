@@ -12,6 +12,12 @@ sub default_dir ($class) {
 }
 
 sub new ($class, $dir = undef) {
+    if (!defined($dir) && defined(my $root = $ENV{PXDE_THEME_DIR})) {
+        die "PXDE_THEME_DIR must be an absolute directory\n"
+            unless File::Spec->file_name_is_absolute($root) && -d $root;
+        my $override = File::Spec->catdir($root, 'desktop');
+        $dir = $override if -e $override || -l $override;
+    }
     $dir = File::Spec->rel2abs($dir // $class->default_dir);
     die "Theme directory not found: $dir\n" unless -d $dir;
     return bless { dir => $dir, generation => 0 }, $class;

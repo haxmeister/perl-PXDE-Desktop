@@ -69,3 +69,32 @@ Changes to SVG and other images are not watched or guaranteed to clear
 texture caches. No automatic session startup yet.
 
 MIT license.
+
+## Theme the whole desktop
+
+Set PXDE_THEME_DIR to the absolute path of a theme root. This works with
+the shared-theme branches of PXDE::Panel and PXDE::Launcher too. Each
+component reads its own folder. Missing component folders use their
+bundled defaults. An explicit desktop --theme-dir still selects a single
+desktop folder, taking priority over the shared setting.
+
+The coordinated flight-deck example is in themes/flightdeck. Copy it to
+a folder outside the source tree if you want to keep your edits across
+git updates. Start a nested PXDE session from the host shell with:
+
+    export PXDE_THEME_DIR=/absolute/path/to/themes/flightdeck
+    cd /path/to/perl-PXDE-Session
+    sh tools/nested-session.sh 100 1600x900
+
+Use the theme-aware versions of the panel and launcher. Start the desktop
+from the terminal inside Xephyr with the command above, without
+--theme-dir so it reads PXDE_THEME_DIR. All three will use the same theme.
+The desktop reloads RML and RCSS on save. Restart the panel to reload its
+own theme, the embedded launcher and the session menu. No install is
+needed after editing the theme itself. Theme files can be outside the
+nested session's temporary HOME. They are trusted local files, not a sandbox.
+
+Keep the IDs and comment markers in the example files. The panel and
+launcher use them to insert current tasks, workspaces and application
+lists. You can move or style these elements. The demo is not a real
+instrument panel.

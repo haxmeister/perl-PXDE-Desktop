@@ -14,3 +14,13 @@ share/default/radar.svg
 t/01-theme.t
 t/02-window.t
 tools/test-window.sh
+themes/flightdeck/README.md
+themes/flightdeck/desktop/desktop.rcss
+themes/flightdeck/desktop/desktop.rml
+themes/flightdeck/desktop/radar.svg
+themes/flightdeck/launcher/launcher.rcss
+themes/flightdeck/launcher/launcher.rml
+themes/flightdeck/panel/panel.rcss
+themes/flightdeck/panel/panel.rml
+themes/flightdeck/session-menu/session-menu.rcss
+themes/flightdeck/session-menu/session-menu.rml

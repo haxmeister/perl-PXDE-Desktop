@@ -1,0 +1,6 @@
+body { background-color: #101e29; color: #83e8d9; font-size: 14px; margin: 0; padding: 14px; }
+h2 { font-size: 18px; margin-bottom: 10px; }
+p { margin-bottom: 10px; }
+button { display: inline-block; padding: 6px 12px; margin-right: 8px; background-color: #26535c; color: #83e8d9; border-width: 1px; border-color: #386b70; }
+button:hover { background-color: #26535c; }
+#status { color: #ffb3a8; font-size: 12px; margin-top: 8px; }

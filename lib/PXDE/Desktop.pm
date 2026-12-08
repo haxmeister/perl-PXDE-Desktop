@@ -22,9 +22,11 @@ sub _document ($self, $ctx) {
     # The theme has no required widget IDs. This optional button is only a demo.
     my $ok = eval {
         if (my $button = $doc->get_element_by_id('demo-button')) {
-            my $count = 0;
+            $self->{demo_count} //= 0;
+            my $label = $doc->get_element_by_id('demo-status');
+            $label->set_inner_rml('Clicks: ' . $self->{demo_count}) if $label;
             $button->add_event_listener(click => sub ($event) {
-                my $text = 'Clicks: ' . ++$count;
+                my $text = 'Clicks: ' . ++$self->{demo_count};
                 RmlUi::defer(sub {
                     my $label = $doc->get_element_by_id('demo-status');
                     $label->set_inner_rml($text) if $label;
@@ -82,7 +84,8 @@ sub run ($self) {
                 on_overflow => sub { $reload_at = _now() + 0.1 });
             my $changed = sub ($event) {
                 my $name = $event->name // '';
-                $reload_at = _now() + 0.1 if $name eq 'desktop.rml' || $name eq 'desktop.rcss';
+                $reload_at = _now() + 0.1 if $name eq 'desktop.rml' || $name eq 'desktop.rcss'
+                    || $name =~ /\A[A-Za-z0-9_.-]+\.svg\z/;
             };
             $inotify->watch($self->{theme}->dir, only_dir => 1,
                 on_close_write => $changed, on_moved_to => $changed,
@@ -190,7 +193,7 @@ Set it to 0 only on a display where you want to manage the desktop.
 C<width> and C<height> set the initial preview size (960 by 600).
 C<theme_dir> names a folder with desktop.rml and desktop.rcss.
 Omit it to use the bundled theme. C<watch> defaults to 1 and reloads
-these two files when they are saved.
+these files and local SVG includes when they are saved.
 
 =head2 run
 
@@ -202,8 +205,8 @@ thread. The method owns the RmlUi runtime and Linux::Event loop.
 
 This is an early prototype. It supports one X11 root screen, not
 independent monitor surfaces. Desktop manager detection is best effort.
-Use a private Xephyr display for desktop mode. Only RML and RCSS changes
-are watched; image caches and malformed style recovery still need testing.
+Use a private Xephyr display for desktop mode. RML, RCSS and same-folder SVG includes
+are watched. Other external images and malformed style recovery still need work.
 SDL needs a short fallback event check. Unchanged content is not
 intentionally redrawn on each check. There is no HUD overlay yet.
 

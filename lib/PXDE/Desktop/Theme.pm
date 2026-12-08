@@ -40,6 +40,14 @@ sub _read ($path) {
     return decode('UTF-8', $bytes, FB_CROAK);
 }
 
+sub _svg ($dir, $name) {
+    die "SVG include must be a local .svg filename\n" unless $name =~ /\A[A-Za-z0-9_-][A-Za-z0-9_.-]*\.svg\z/;
+    my $svg = _read(File::Spec->catfile($dir, $name));
+    $svg =~ s/\A\s*<\?xml[^?]*\?>\s*//;
+    die "Invalid SVG include: $name\n" unless $svg =~ /\A\s*<svg\b[\s\S]*<\/svg>\s*\z/;
+    return $svg;
+}
+
 sub source ($self) {
     my $rml = _read(File::Spec->catfile($self->dir, 'desktop.rml'));
     my $css = _read(File::Spec->catfile($self->dir, 'desktop.rcss'));
@@ -49,6 +57,7 @@ sub source ($self) {
     my $count = () = $rml =~ /<!-- PXDE_STYLE -->/g;
     die "desktop.rml must contain exactly one PXDE_STYLE marker\n" unless $count == 1;
     $rml =~ s/<!-- PXDE_STYLE -->/<style type="text\/rcss">$css<\/style>/;
+    $rml =~ s{<!-- PXDE_SVG ([^<>]+) -->}{_svg($self->dir, $1)}ge;
     my $url = File::Spec->catfile($self->dir, '.pxde-document-' . ++$self->{generation} . '.rml');
     return ($rml, $url);
 }

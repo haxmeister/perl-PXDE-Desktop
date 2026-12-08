@@ -7,7 +7,7 @@
     <div id="heading">P X D E</div>
     <div id="subtitle">DESKTOP SYSTEMS / ONLINE</div>
     <div id="radar">
-        <svg src="radar.svg" class="radar-art"/>
+        <!-- PXDE_SVG radar.svg -->
     </div>
     <div id="instrument">
         <div class="label">FLIGHT DECK / DEMO</div>

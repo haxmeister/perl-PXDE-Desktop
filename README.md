@@ -65,8 +65,8 @@ work. The fallback SDL event pump does not redraw unless events or
 scheduled updates request it. Root size changes trigger resize requests.
 Live RML/RCSS reload is experimental: rejected document loads preserve
 the previous document, but RmlUi can accept invalid CSS with warnings.
-Changes to SVG and other images are not watched or guaranteed to clear
-texture caches. No automatic session startup yet.
+SVG files included with a PXDE_SVG comment are watched and read into the
+new document. Ordinary external image references may still be cached. No automatic session startup yet.
 
 MIT license.
 
@@ -89,8 +89,13 @@ git updates. Start a nested PXDE session from the host shell with:
 Use the theme-aware versions of the panel and launcher. Start the desktop
 from the terminal inside Xephyr with the command above, without
 --theme-dir so it reads PXDE_THEME_DIR. All three will use the same theme.
-The desktop reloads RML and RCSS on save. Restart the panel to reload its
-own theme, the embedded launcher and the session menu. No install is
+The desktop, panel, launcher and session menu reload RML and RCSS on save.
+Use the current shared-theme branches for all three. A hidden launcher
+applies pending changes when shown. To use live SVG art, put a comment
+such as <!-- PXDE_SVG radar.svg --> in RML and keep radar.svg in the same
+component folder. The SVG is inserted into the document on load, so new
+contents are not tied to the old external SVG cache. Style the inline SVG
+using its parent or an SVG selector. Other image caches are not reset. No install is
 needed after editing the theme itself. Theme files can be outside the
 nested session's temporary HOME. They are trusted local files, not a sandbox.
 

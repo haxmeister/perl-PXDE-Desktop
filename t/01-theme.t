@@ -2,6 +2,7 @@ use v5.36;
 use Test::More;
 use File::Temp qw(tempdir);
 use File::Spec;
+use Encode qw(decode FB_CROAK);
 use PXDE::Desktop;
 use PXDE::Desktop::Theme;
 
@@ -9,8 +10,20 @@ local $ENV{PXDE_THEME_DIR};
 delete $ENV{PXDE_THEME_DIR};
 my $theme = PXDE::Desktop::Theme->new;
 my ($rml, $url) = $theme->source;
-like $rml, qr/P X D E/, 'default RML';
-like $rml, qr/background-color: #101e29/, 'external stylesheet inserted';
+# Theme artwork is user-editable, including the bundled development files.
+# Compare the actual source files instead of requiring a specific design.
+sub read_theme_file ($name) {
+    open my $fh, '<:raw', File::Spec->catfile($theme->dir, $name) or die $!;
+    local $/;
+    my $bytes = <$fh> // '';
+    close $fh or die $!;
+    return decode('UTF-8', $bytes, FB_CROAK);
+}
+my $expected = read_theme_file('desktop.rml');
+my $css = read_theme_file('desktop.rcss');
+$expected =~ s/<!-- PXDE_STYLE -->/<style type="text\/rcss">$css<\/style>/;
+is $rml, $expected, 'default RML preserved with actual stylesheet inserted';
+ok index($rml, $css) >= 0, 'external stylesheet inserted';
 unlike $rml, qr/PXDE_STYLE/, 'marker replaced';
 my (undef, $next) = $theme->source;
 isnt $url, $next, 'fresh document URL for reload';

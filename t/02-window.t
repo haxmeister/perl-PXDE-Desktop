@@ -68,4 +68,32 @@ for my $mode (qw(preview desktop)) {
     is $status, 0, "$mode clean exit" if $exited;
     BAIL_OUT('window failed to exit') unless $exited;
 }
+# Prove that a changed SVG file produces new pixels in the same context,
+# even while the old document (and its SVG cache entry) is still alive.
+require RmlUi;
+local $ENV{SDL_VIDEO_DRIVER} = 'x11';
+my $fixture = tempdir(CLEANUP => 1);
+sub put_file ($name, $text) {
+    open my $fh, '>', File::Spec->catfile($fixture, $name) or die $!;
+    print {$fh} $text;
+    close $fh or die $!;
+}
+put_file('desktop.rml', '<rml><head><!-- PXDE_STYLE --></head><body><!-- PXDE_SVG art.svg --></body></rml>');
+put_file('desktop.rcss', 'body { margin: 0; width: 100%; height: 100%; background-color: #000; } svg { display: block; width: 32px; height: 32px; }');
+my $theme = PXDE::Desktop::Theme->new($fixture);
+my $ctx = RmlUi::open_window(title => 'SVG reload test', width => 128, height => 128);
+my $doc;
+for my $color (qw(red lime)) {
+    put_file('art.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="' . $color . '"/></svg>');
+    my $next = $ctx->load_document_from_string($theme->source) or die "SVG document load failed";
+    $next->show;
+    ok $ctx->update, 'new SVG layout';
+    $doc->close if $doc;
+    $doc = $next;
+    ok $ctx->update, 'remove old SVG document';
+    my @rgb = unpack 'C3', $ctx->_test_render_pixel(16,16);
+    ok($color eq 'red' ? ($rgb[0] > 240 && $rgb[1] < 15 && $rgb[2] < 15)
+        : ($rgb[1] > 240 && $rgb[0] < 15 && $rgb[2] < 15), "new SVG renders $color pixels (@rgb)");
+}
+RmlUi::shutdown();
 done_testing;

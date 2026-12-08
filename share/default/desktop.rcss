@@ -8,7 +8,7 @@ body {
 #heading { position: absolute; left: 5%; top: 6%; font-size: 38px; }
 #subtitle { position: absolute; left: 5%; top: 16%; font-size: 14px; }
 #radar { position: absolute; left: 8%; top: 26%; width: 260px; height: 260px; }
-#radar svg { width: 260px; height: 260px; }
+.radar-art { width: 260px; height: 260px; }
 #instrument {
     position: absolute; left: 48%; top: 32%; width: 220px;
     padding: 18px; border: 1px #386b70; background-color: #142934;

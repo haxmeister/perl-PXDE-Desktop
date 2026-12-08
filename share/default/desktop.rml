@@ -1,0 +1,20 @@
+<rml>
+<head>
+    <title>PXDE Flight Deck</title>
+    <!-- PXDE_STYLE -->
+</head>
+<body>
+    <div id="heading">P X D E</div>
+    <div id="subtitle">DESKTOP SYSTEMS / ONLINE</div>
+    <div id="radar">
+        <svg src="radar.svg" class="radar-art"/>
+    </div>
+    <div id="instrument">
+        <div class="label">FLIGHT DECK / DEMO</div>
+        <div class="value">01</div>
+        <div id="demo-status">Clicks: 0</div>
+        <button id="demo-button">Test control</button>
+    </div>
+    <div id="footer">EDIT DESKTOP.RML AND DESKTOP.RCSS TO MAKE THIS YOUR OWN</div>
+</body>
+</rml>

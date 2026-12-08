@@ -1,0 +1,4 @@
+0.001 (development)
+    - Initial RmlUi desktop and preview prototype.
+    - External RML and RCSS, SVG demo, and inotify reload.
+    - Private Xvfb and XFWM4 lifecycle tests.

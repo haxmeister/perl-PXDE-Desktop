@@ -1,0 +1,48 @@
+name: Desktop tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        perl: ['5.36', '5.40', '5.44']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: ${{ matrix.perl }}
+      - run: prove -lv t/01-theme.t
+      - run: podchecker lib/PXDE/Desktop.pm
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.44'
+          multi-thread: true
+      - name: Install build and X11 dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config libssl-dev libxcb1 libfreetype6-dev libgl1-mesa-dev libgl1-mesa-dri xvfb xauth xfwm4 xfconf dbus-x11 x11-utils libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libxrender-dev libasound2-dev libudev-dev
+      - name: Install dependencies
+        env:
+          MAKEFLAGS: -j2
+        run: |
+          git clone https://github.com/haxmeister/perl-linux-event.git /tmp/linux-event
+          git -C /tmp/linux-event checkout 2d93428bab4bc625ec40a1d8e48a3c83002b0521
+          (cd /tmp/linux-event && perl Makefile.PL && make && make install)
+          git clone https://github.com/haxmeister/perl-PXDE-XCB.git /tmp/pxde-xcb
+          git -C /tmp/pxde-xcb checkout 2b36c0540fbb1f26fab1a018138443c0e46e4f94
+          (cd /tmp/pxde-xcb && perl Makefile.PL && make && make install)
+          cpanm --notest Alien::FreeType Alien::RmlUi Alien::SDL3::Native
+          git clone https://github.com/haxmeister/perl-RmlUi.git /tmp/rmlui
+          git -C /tmp/rmlui checkout 9b08ee1d2a51da7d029a6cf1dce996c49182ee7b
+          (cd /tmp/rmlui && perl Makefile.PL && make && make install)
+      - run: perl Makefile.PL && make && make test
+      - run: sh tools/test-window.sh
+      - run: make distcheck && make disttest && make dist
